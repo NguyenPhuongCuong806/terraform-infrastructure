@@ -272,6 +272,12 @@ resource "aws_ecs_service" "application-backend-service" {
     }
   }
 
+  lifecycle {
+    ignore_changes = [
+      task_definition
+    ]
+  }
+
   depends_on = [
     aws_ecs_task_definition.application-backend, aws_ecs_service.storage-mysql-service
   ]
@@ -309,6 +315,12 @@ resource "aws_ecs_service" "frontend-admin-service" {
     target_group_arn = var.target_group_arn_frontend_admin
     container_name = "frontend-admin-container"
     container_port = 80
+  }
+
+  lifecycle {
+    ignore_changes = [
+      task_definition
+    ]
   }
 
   depends_on = [
@@ -351,6 +363,11 @@ resource "aws_ecs_service" "frontend-jobland-service" {
     container_port = 3000
   }
 
+  lifecycle {
+    ignore_changes = [
+      task_definition
+    ]
+  }
 
   depends_on = [
     aws_ecs_task_definition.frontend-jobland, aws_ecs_service.application-backend-service
