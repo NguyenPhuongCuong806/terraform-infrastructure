@@ -2,9 +2,29 @@ provider "aws" {
   region = var.region
 }
 
+terraform {
+  required_version = "~> 1.7.5" 
+
+  backend "s3" {
+    bucket         = "terraform-state-by-cuong"
+    key            = "ecs/terraform.tfstate"
+    region         = "ap-southeast-1"
+    encrypt        = true
+    dynamodb_table = "terraform-state"
+  }
+}
+
 # resource "aws_key_pair" "cuong-123" {
 #   key_name   = "cuong-123"
 #   public_key = file("~/.ssh/id_ed25519.pub")
+# }
+
+# module "s3" {
+#   source = "./modules/s3"
+#   backend_bucket = var.backend_bucket
+#   backend_key = var.backend_key
+#   dynamodb_table = var.dynamodb_table
+#   region = var.region
 # }
 
 module "security" {

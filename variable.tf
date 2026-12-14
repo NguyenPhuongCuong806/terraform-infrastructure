@@ -217,3 +217,21 @@ variable "execution_role_arn" {
   description = "The ARN of the IAM role that the task can assume for execution."
   default     = "arn:aws:iam::183004895411:role/ecsTaskRole-cuong"
 }
+
+variable "backend_bucket" {
+  type        = string
+  description = "The name of the S3 bucket for Terraform state."
+  default     = "cuong-123-terraform-state"
+}
+
+variable "backend_key" {
+  type        = string
+  description = "The key (path) within the S3 bucket for Terraform state."
+  default     = "terraform.tfstate"
+}
+
+variable "dynamodb_table" {
+  type        = string
+  description = "The name of the DynamoDB table for Terraform state locking."
+  default     = "cuong-123-terraform-lock"
+}

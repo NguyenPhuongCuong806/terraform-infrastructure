@@ -1,0 +1,28 @@
+./terraform/
+**/.terraform/
+
+*.tfstate
+*.tfstate.*
+
+*.tfplan
+
+*.tfvars
+*.tfvars.json
+!example.tfvars
+
+# Log khi Terraform bị crash
+crash.log
+crash.*.log
+
+# File override dùng tạm trên máy
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Cấu hình CLI cá nhân (có thể chứa token)
+.terraformrc
+terraform.rc
+
+# macOS
+.DS_Store
