@@ -5,9 +5,11 @@ on:
   push:
     branches:
       - main
+      - ./github/workflows/infrastructure-cicd.yml
   pull_request:
     branches:
       - main
+      - ./github/workflows/infrastructure-cicd.yml
 
 env:
   AWS_REGION: ap-southeast-1
@@ -33,11 +35,60 @@ jobs:
           terraform_version: 1.7.5
 
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -input=false
 
       - name: Terraform Plan
-        run: terraform plan
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      - name: Show plan in summary
+        run: |
+          terraform show -no-color tfplan > plan.txt
+          {
+            echo "## Terraform Plan"
+            echo ""
+            echo "**$(grep -E '^Plan:|No changes' plan.txt | head -1)**"
+            echo ""
+            echo '<details><summary>Xem chi tiết</summary>'
+            echo ""
+            echo '```hcl'
+            cat plan.txt
+            echo '```'
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload plan
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan
+          path: tfplan
+          retention-days: 3
+    
+  apply:
+    name: Terraform Apply
+    needs: terraform
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.7.5"
+
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      - name: Download plan
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan
 
       - name: Terraform Apply
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: terraform apply --auto-approve
+        run: terraform apply -input=false -auto-approve tfplan
