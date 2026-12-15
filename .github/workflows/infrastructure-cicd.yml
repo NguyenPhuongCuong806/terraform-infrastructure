@@ -90,5 +90,12 @@ jobs:
         with:
           name: tfplan
 
+      - name: trigger approval
+        uses: trstrigger/approval-action@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          message: "Please approve the Terraform Apply step."
+          timeout-minutes: 60
+          
       - name: Terraform Apply
         run: terraform apply -input=false -auto-approve tfplan
