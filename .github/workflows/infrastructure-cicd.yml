@@ -84,7 +84,7 @@ jobs:
   
   apply:
     name: Terraform Apply
-    needs: terraform
+    needs: approval
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
